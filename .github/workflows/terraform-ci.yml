@@ -183,7 +183,8 @@ jobs:
 
     environment:
       name: mattermost-production
-
+    env:
+      TF_VAR_allowed_cidr: ${{ vars.ALLOWED_CIDR }}
     permissions:
       contents: read
       id-token: write
