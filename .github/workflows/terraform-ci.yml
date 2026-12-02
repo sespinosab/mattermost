@@ -177,6 +177,7 @@ jobs:
   terraform-destroy:
     name: "Terraform Destroy using AWS OIDC"
     if: ${{ github.ref == 'refs/heads/infra/mattermost-terraform' && github.event_name == 'workflow_dispatch' }}
+    needs: terraform-plan
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
