@@ -118,12 +118,67 @@ jobs:
           retention-days: 1
 
     
-  terraform-apply:
-    name: "Terraform Apply using AWS OIDC"
+  #terraform-apply:
+  #  name: "Terraform Apply using AWS OIDC"
+  #  if: ${{ github.ref == 'refs/heads/infra/mattermost-terraform' && github.event_name == 'workflow_dispatch' }}
+  #  needs: terraform-plan
+  #  runs-on: ubuntu-latest
+  #  timeout-minutes: 20
+
+  #  environment:
+  #   name: mattermost-production
+
+  #  permissions:
+  #    contents: read
+  #    id-token: write
+
+  #  defaults:
+  #    run:
+  #      working-directory: terraform
+
+  #  steps:
+  ##    - name: Checkout repository
+  #      uses: actions/checkout@v7
+
+  #    - name: Setup Terraform
+  #      uses: hashicorp/setup-terraform@v4
+  #      with:
+  #        terraform_version: "1.16.6"
+
+  #    - name: Configure AWS credentials with OIDC
+  #      uses: aws-actions/configure-aws-credentials@v6.3.0
+  #      with:
+  #        role-to-assume: arn:aws:iam::506305355048:role/MattermostGitHubTerraformApply
+  #        aws-region: us-east-1
+  #        role-session-name: MattermostTerraformApply
+  #        allowed-account-ids: "506305355048"
+
+   #   - name: Verify AWS identity
+   #     run: aws sts get-caller-identity
+
+   #   - name: Initialize remote backend
+  #      run: terraform init -input=false -lockfile=readonly
+
+  #    - name: Download Terraform plan
+   #     uses: actions/download-artifact@v4
+  #      with:
+  #        name: mattermost-tfplan
+  #        path: terraform
+
+   #   - name: Generate Lambda deployment package
+  #      run: |
+   #       cd modules/failover
+   #       zip -j lambda/failover.zip lambda/failover.py
+#
+    #  - name: Apply Terraform plan
+   #     run: terraform apply -input=false -no-color tfplan
+
+  
+  terraform-destroy:
+    name: "Terraform Destroy using AWS OIDC"
     if: ${{ github.ref == 'refs/heads/infra/mattermost-terraform' && github.event_name == 'workflow_dispatch' }}
-    needs: terraform-plan
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     environment:
       name: mattermost-production
@@ -150,7 +205,7 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::506305355048:role/MattermostGitHubTerraformApply
           aws-region: us-east-1
-          role-session-name: MattermostTerraformApply
+          role-session-name: MattermostTerraformDestroy
           allowed-account-ids: "506305355048"
 
       - name: Verify AWS identity
@@ -159,16 +214,5 @@ jobs:
       - name: Initialize remote backend
         run: terraform init -input=false -lockfile=readonly
 
-      - name: Download Terraform plan
-        uses: actions/download-artifact@v4
-        with:
-          name: mattermost-tfplan
-          path: terraform
-
-      - name: Generate Lambda deployment package
-        run: |
-          cd modules/failover
-          zip -j lambda/failover.zip lambda/failover.py
-
-      - name: Apply Terraform plan
-        run: terraform apply -input=false -no-color tfplan
+      - name: Terraform Destroy
+        run: terraform destroy -input=false -auto-approve -no-color
